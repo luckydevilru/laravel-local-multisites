@@ -1,0 +1,53 @@
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./sites:/var/www
+      - ./conf/my_nginx.conf:/etc/nginx/conf.d/my_nginx.conf
+      - ./conf/ssl:/etc/nginx/ssl
+    depends_on:
+      - php
+
+  php:
+    build:
+      context: ./php
+    user: "1000:1000"
+    volumes:
+      - ./sites:/var/www
+      - ./conf/php/custom.ini:/usr/local/etc/php/conf.d/custom.ini
+
+  postgres:
+    image: postgres:17
+    profiles:
+      - db
+    environment:
+      POSTGRES_DB: laravel
+      POSTGRES_USER: laravel
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  mariadb:
+    image: mariadb:11.7
+    container_name: mariadb_laravel
+    environment:
+      MARIADB_ROOT_PASSWORD: 123456
+      MARIADB_DATABASE: laravel
+      MARIADB_USER: laravel
+      MARIADB_PASSWORD: 1234
+    user: "952:952"
+    volumes:
+      - ./conf/db/my.cnf:/etc/mysql/conf.d/my.cnf
+      - /var/lib/mysql:/var/lib/mysql
+    ulimits:
+      nofile:
+        soft: 128000
+        hard: 128000
+
+volumes:
+  postgres_data:
