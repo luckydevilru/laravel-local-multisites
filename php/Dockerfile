@@ -32,9 +32,4 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 USER app
 
-# Установка Mimo под app
-RUN curl -fsSL https://mimo.xiaomi.com/install | bash
-
-ENV PATH="/home/app/.mimocode/bin:${PATH}"
-
 WORKDIR /var/www
